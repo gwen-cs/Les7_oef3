@@ -14,17 +14,35 @@
         <main>
             <h2>Our products</h2>
 
-            <ul class="flashes">
-                <li>message 1</li>
-                <li>message 2</li>
-                <li>message 3</li>
-            </ul>
+
+            {% with messages = get_flashed_messages() %}
+                {% if messages %}
+                    <ul class="flashes">
+                        <!--
+                        <li>message 1</li>
+                        -->
+                        {% for message in messages %}
+                            <li> {{ message }} </li>
+                        {% endfor %}
+                    </ul>
+                {% endif %}
+            {% endwith %}
 
             <form method="POST">
                 <label for="product">Select a product:</label>
+                <!--
                 <select name="product" id="product">
                     <option value="P001">Dummy product 1 - EUR 9.99</option>
                 </select>
+                -->
+                <select name="product" id="product">
+                    {% for product in products %}
+                        <option value="{{ product['id'] }}">
+                            {{ product['name'] }} - EUR {{ product['price'] }}
+                        </option>
+                    {% endfor %}
+                </select>
+
                 <label for="quantity">Quantity:</label>
                 <input type="number" name="quantity" id="quantity" min="1" value="1">
                 <input type="submit" value="Add to cart">
@@ -32,11 +50,26 @@
         </main>
         <aside>
             <h3>Your cart</h3>
+            <!--
             <ul>
                 <li>Dummy product 1 x1 - EUR 9.99</li>
             </ul>
+            -->
+            {% if cart %}
+                <ul>
+                    {% for item in cart %}
+                    <li>
+                        {{ item['name'] }}
+                        x {{ item['quantity'] }}
+                        - EUR {{ '%.2f'|format(item['price'] * item['quantity']) }}
+                    </li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p>Your cart is empty!</p>
+            {% endif %}
 
-            <p>Cart total: <strong>EUR 9.99</strong></p>
+            <p>Cart total: <strong>EUR {{ '%.2f'|format(cart_total)}}</strong></p>
         </aside>
     </div>
     <footer>
